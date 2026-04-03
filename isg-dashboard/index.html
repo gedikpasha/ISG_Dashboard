@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f0f7; }
+
+/* ── Renkler: TurkNet Derin Mor + Kiraz ── */
+:root {
+  --mor:       #4E0052;
+  --mor2:      #6a006f;
+  --mor-lt:    #7b2d80;
+  --kiraz:     #FFD3FD;
+  --kiraz2:    #f0b8ee;
+  --kiraz3:    #e8a0e6;
+  --bg:        #f5f0f7;
+  --card-bg:   #ffffff;
+  --border:    #ecdff0;
+  --text:      #1e0020;
+  --sub:       #8a5e8d;
+  --tab-act:   #4E0052;
+}
+
+.teams-bar { background: var(--mor); padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; }
+.tl { display: flex; align-items: center; gap: 8px; }
+.tlogo { font-size: 14px; font-weight: 600; color: var(--kiraz); letter-spacing: -0.3px; }
+.tsep { color: rgba(255,211,253,0.4); font-size: 12px; }
+.tchan { font-size: 12px; color: rgba(255,211,253,0.7); }
+.tusr { display: flex; align-items: center; gap: 7px; }
+.uav-top { width: 28px; height: 28px; border-radius: 50%; background: var(--kiraz3); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--mor); font-weight: 700; }
+.uname { font-size: 11px; color: rgba(255,211,253,0.8); }
+
+.tab-bar { background: #fff; border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; padding: 0 14px; scrollbar-width: none; }
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab { padding: 10px 16px; font-size: 12px; color: var(--sub); cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; flex-shrink: 0; transition: color 0.15s; }
+.tab.active { color: var(--tab-act); border-bottom-color: var(--tab-act); font-weight: 600; }
+.tab:hover:not(.active) { color: var(--mor-lt); }
+
+.page { background: var(--bg); padding: 14px; display: none; }
+.page.active { display: block; }
+
+.sec { font-size: 10px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: 0.07em; margin: 16px 0 8px; }
+.sec:first-child { margin-top: 0; }
+
+.card { background: var(--card-bg); border-radius: 12px; padding: 2px 14px; margin-bottom: 8px; border: 1px solid var(--border); }
+.card-pad { background: var(--card-bg); border-radius: 12px; padding: 14px; margin-bottom: 8px; border: 1px solid var(--border); }
+
+.crow { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 0.5px solid #f3ecf5; gap: 8px; }
+.crow:last-child { border-bottom: none; }
+.cleft { flex: 1; min-width: 0; }
+.cn { font-size: 12px; color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm { font-size: 10px; color: var(--sub); margin-top: 1px; }
+
+/* chips */
+.chip { display: inline-block; font-size: 10px; font-weight: 500; padding: 2px 9px; border-radius: 8px; white-space: nowrap; }
+.cg { background: #EAF3DE; color: #1a5200; }
+.ca { background: #FFF0D4; color: #704200; }
+.cr { background: #FCEBEB; color: #791F1F; }
+.cgr { background: #f0ecf2; color: #8a5e8d; font-style: italic; }
+.cm-chip { background: var(--kiraz); color: var(--mor); }
+
+/* KPI grid */
+.kpi3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 8px; }
+.kpi { background: var(--card-bg); border-radius: 12px; padding: 12px 14px; border: 1px solid var(--border); }
+.kl { font-size: 9px; color: var(--sub); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+.kv { font-size: 24px; font-weight: 600; color: var(--text); line-height: 1; }
+.ks { font-size: 10px; margin-top: 4px; }
+.ks-g { color: #1a5200; } .ks-a { color: #704200; } .ks-r { color: #A32D2D; } .ks-m { color: var(--sub); }
+
+/* bars */
+.brow { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+.brow:last-child { margin-bottom: 0; }
+.bl { font-size: 11px; color: var(--sub); width: 120px; flex-shrink: 0; }
+.bb { flex: 1; height: 8px; background: var(--kiraz); border-radius: 4px; overflow: hidden; }
+.bf { height: 100%; border-radius: 4px; }
+.bp { font-size: 11px; color: var(--text); width: 30px; text-align: right; flex-shrink: 0; }
+
+/* layout helpers */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.card-title { font-size: 11px; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+
+/* lokasyon */
+.lok-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 8px; }
+.lok-card { background: var(--card-bg); border-radius: 12px; padding: 16px 14px; border: 1px solid var(--border); }
+.lok-city { font-size: 11px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.lok-score { font-size: 36px; font-weight: 600; line-height: 1; margin-bottom: 8px; }
+.lok-bar-bg { height: 6px; background: var(--kiraz); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+.lok-bar-fill { height: 100%; border-radius: 3px; }
+.lok-meta { font-size: 10px; color: var(--sub); }
+
+/* hero */
+.hero { background: linear-gradient(135deg, var(--mor) 0%, var(--mor2) 100%); border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+.htop { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.hav { width: 48px; height: 48px; border-radius: 50%; background: var(--kiraz); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 700; color: var(--mor); flex-shrink: 0; }
+.hinfo { flex: 1; }
+.hname { font-size: 15px; font-weight: 600; color: #fff; }
+.hdept { font-size: 10px; color: rgba(255,211,253,0.7); margin-top: 2px; }
+.rchips { display: flex; flex-wrap: wrap; gap: 5px; }
+.rchip { font-size: 10px; padding: 3px 9px; border-radius: 10px; background: rgba(255,211,253,0.2); color: var(--kiraz); border: 1px solid rgba(255,211,253,0.3); }
+
+/* alerts */
+.alert { border-radius: 10px; padding: 10px 13px; margin-bottom: 7px; display: flex; gap: 9px; align-items: flex-start; }
+.al-r { background: #FCEBEB; border-left: 3px solid #E24B4A; }
+.al-a { background: #FFF0D4; border-left: 3px solid #EF9F27; }
+.al-g { background: #EAF3DE; border-left: 3px solid #1D9E75; }
+.al-b { background: var(--kiraz); border-left: 3px solid var(--mor); }
+.ai { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.ab { flex: 1; }
+.at { font-size: 12px; font-weight: 600; color: var(--text); }
+.as { font-size: 10px; color: var(--sub); margin-top: 2px; line-height: 1.4; }
+.abtn { font-size: 10px; font-weight: 500; padding: 4px 11px; border-radius: 6px; border: none; cursor: pointer; margin-top: 6px; color: #fff; }
+
+/* sub tabs */
+.subtab-bar { display: flex; background: #fff; border-radius: 10px 10px 0 0; overflow: hidden; border-bottom: 1px solid var(--border); }
+.subtab { flex: 1; padding: 9px; text-align: center; font-size: 11px; color: var(--sub); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; }
+.subtab.active { color: var(--tab-act); border-bottom-color: var(--tab-act); font-weight: 600; background: #fdf5ff; }
+
+.ytab-bar { display: flex; background: #fff; border-radius: 10px 10px 0 0; overflow: hidden; border-bottom: 1px solid var(--border); }
+.ytab { flex: 1; padding: 9px; text-align: center; font-size: 11px; color: var(--sub); cursor: pointer; border-bottom: 2px solid transparent; }
+.ytab.active { color: var(--tab-act); border-bottom-color: var(--tab-act); font-weight: 600; }
+
+/* progress bars */
+.pbar-wrap { margin-bottom: 10px; }
+.pbar-head { display: flex; justify-content: space-between; margin-bottom: 3px; }
+.pbar-lbl { font-size: 11px; color: var(--text); }
+.pbar-pct { font-size: 11px; font-weight: 600; color: var(--tab-act); }
+.pbar-bg { height: 7px; background: var(--kiraz); border-radius: 4px; overflow: hidden; }
+.pbar-fill { height: 100%; border-radius: 4px; }
+
+/* validity rows */
+.val-row { padding: 9px 0; border-bottom: 0.5px solid #f3ecf5; }
+.val-row:last-child { border-bottom: none; }
+.val-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.val-name { font-size: 12px; color: var(--text); font-weight: 500; }
+.val-date { font-size: 10px; color: var(--sub); }
+.val-bar-bg { height: 7px; background: var(--kiraz); border-radius: 4px; overflow: hidden; margin-bottom: 3px; }
+.val-bar-fill { height: 100%; border-radius: 4px; }
+.val-bottom { display: flex; justify-content: space-between; }
+.val-dur { font-size: 10px; color: var(--sub); }
+
+/* doc links */
+.doc-link { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 0.5px solid #f3ecf5; }
+.doc-link:last-child { border-bottom: none; }
+.doc-ico { width: 36px; height: 36px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.doc-info { flex: 1; }
+.doc-name { font-size: 12px; color: var(--text); font-weight: 500; }
+.doc-meta { font-size: 10px; color: var(--sub); }
+.doc-btn { font-size: 10px; padding: 4px 11px; border-radius: 6px; border: 1px solid var(--border); background: var(--kiraz); color: var(--mor); cursor: pointer; font-weight: 500; text-decoration: none; display: inline-block; }
+.doc-btn.miss { background: #FCEBEB; color: #A32D2D; border-color: #E24B4A; }
+.doc-btn.drive { background: var(--mor); color: var(--kiraz); border-color: var(--mor); }
+
+/* OneDrive button */
+.onedrive-btn { display: flex; align-items: center; gap: 8px; background: var(--mor); color: var(--kiraz); border: none; border-radius: 10px; padding: 10px 16px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; width: 100%; justify-content: center; margin-top: 4px; }
+.onedrive-btn:hover { background: var(--mor2); }
+.onedrive-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* person switcher */
+.psw { background: var(--kiraz); padding: 7px 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--kiraz2); }
+.pswl { font-size: 10px; color: var(--mor); font-weight: 600; }
+.pswb { font-size: 10px; padding: 3px 10px; border-radius: 14px; border: 1px solid var(--kiraz3); background: #fff; color: var(--mor); cursor: pointer; }
+.pswb.active { background: var(--mor); color: var(--kiraz); border-color: var(--mor); }
+
+/* personal info table */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.info-row { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 0.5px solid #f3ecf5; }
+.info-lbl { font-size: 9px; color: var(--sub); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px; }
+.info-val { font-size: 12px; color: var(--text); font-weight: 500; }
+
+/* loading / error */
+.loading { text-align: center; padding: 40px 20px; color: var(--sub); font-size: 13px; }
+.spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--kiraz2); border-top-color: var(--mor); border-radius: 50%; animation: spin 0.7s linear infinite; margin-bottom: 8px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.err-box { background: #FCEBEB; border-left: 3px solid #E24B4A; border-radius: 8px; padding: 10px 14px; font-size: 11px; color: #791F1F; margin: 10px 0; }
+
+/* score badge large */
+.score-badge { display: flex; flex-direction: column; align-items: flex-end; }
+.score-big { font-size: 28px; font-weight: 700; line-height: 1; }
+.score-lbl { font-size: 9px; color: rgba(255,211,253,0.6); margin-top: 2px; text-align: right; }
+
+/* excel skor display */
+.excel-skor { font-size: 10px; color: var(--sub); }
+
+/* Yüklenici iş kolu kartları */
+.kol-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 12px; }
+.kol-kart { background: var(--card-bg); border-radius: 12px; padding: 14px; border: 1px solid var(--border); }
+.kol-baslik { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.kol-puan { font-size: 38px; font-weight: 700; line-height: 1; }
+.kol-meta { font-size: 10px; color: var(--sub); margin-top: 6px; }
+
+/* Ay seçim butonları */
+.yuk-ay-btn { font-size: 10px; padding: 4px 11px; border-radius: 14px; border: 1px solid var(--border); background: var(--card-bg); color: var(--sub); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+.yuk-ay-btn:hover { border-color: var(--mor); color: var(--mor); }
+.yuk-ay-btn.active { background: var(--mor); color: var(--kiraz); border-color: var(--mor); font-weight: 600; }
+</style>
+</head><body>
+
+<div class="teams-bar">
+  <div class="tl">
+    <span class="tlogo">turknet</span>
+    <span class="tsep">›</span>
+    <span class="tchan">İSG Liderlik</span>
+    <span class="tsep">›</span>
+    <span class="tchan" style="color:var(--kiraz);font-weight:600;">İSG Dashboard</span>
+  </div>
+  <div class="tusr">
+    <div class="uav-top" id="topAv">TN</div>
+    <span class="uname" id="topName">TurkNet İSG</span>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <div class="tab active" onclick="showTab('ozet',this)">Genel Bakış</div>
+  <div class="tab" onclick="showTab('kisisel',this)">Kişisel Sayfam</div>
+  <div class="tab" onclick="showTab('yuklenici',this)">Yüklenici Puanları</div>
+  <div class="tab" onclick="showTab('kazalar',this)">İş Kazaları</div>
+</div>
+
+<!-- GENEL BAKIŞ -->
+<div class="page active" id="t-ozet">
+  <div id="ozet-body"><div class="loading"><div class="spinner"></div><br>Veriler yükleniyor...</div></div>
+</div>
+
+<!-- KİŞİSEL SAYFAM -->
+<div class="page" id="t-kisisel">
+  <div class="psw" id="per-switcher" style="display:none;">
+    <span class="pswl">Kişi seç:</span>
+  </div>
+  <div id="kisisel-body"><div class="loading"><div class="spinner"></div><br>Yükleniyor...</div></div>
+</div>
+
+<!-- YÜKLENİCİ PUANLARI -->
+<div class="page" id="t-yuklenici">
+  <div id="yuk-body"><div class="loading"><div class="spinner"></div><br>Yükleniyor...</div></div>
+</div>
+
+<!-- İŞ KAZALARI & RAMAK KALA -->
+<div class="page" id="t-kazalar">
+  <div id="kaza-body"><div class="loading"><div class="spinner"></div><br>Yükleniyor...</div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+// ═══════════════════════════════════════════
+// YAPILANDIRMA — Excel dosya adını buradan ayarla
+// ═══════════════════════════════════════════
+const EXCEL_URL = 'isg_veri.xlsx';
+const ISG_EMAIL = 'isg@turknet.com.tr'; // Talep Et butonlarında açılacak e-posta adresi
+// ═══════════════════════════════════════════
+
+const today = new Date();
+let allItems = [], currentKSub = 'egitim', currentPerIdx = 0;
+let charts = {};
+
+// ─── Tarih parse yardımcısı (tüm XLSX formatları) ──
+function parseXlsxDate(v) {
+  if (!v && v !== 0) return null;
+  if (v instanceof Date) return isNaN(v) ? null : v;
+  if (typeof v === 'number') {
+    const d = XLSX.SSF.parse_date_code(v);
+    if (!d) return null;
+    return new Date(d.y, d.m - 1, d.d);
+  }
+  if (typeof v === 'string') {
+    const s = v.trim();
+    if (!s) return null;
+    const dmy = s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    if (dmy) return new Date(+dmy[3], +dmy[2]-1, +dmy[1]);
+    const d = new Date(s);
+    return isNaN(d) ? null : d;
+  }
+  return null;
+}
+
+// ─── Sütun eşleme (yeni yapı A-V) ─────────
+// A: Ad Soyad   B: Email     C: Lokasyon   D: ISG Rolü
+// E: Departman  F: Kan Grubu G: Ayakkabı   H: Beden
+// I: Acil Ekip  J: Araç
+// K: Sağlık Raporu Tarihi    L: Temel ISG Eğitim Tarihi
+// M: Güvenli Sürüş Tarihi    N: Yüksekte Çalışma Tarihi
+// O: İlkyardım Tarihi        P: Kurtarma Tarihi
+// Q: Söndürme Tarihi         R: Çalışan Temsilcisi Eğitim Tarihi
+// S: KKD Zimmet Tarihi       T: Mesleki Eğitim Tarihi
+// U: ISG Skoru (Excel formülü)  V: OneDrive Klasör Linki
+
+async function loadExcel() {
+  const res = await fetch(EXCEL_URL);
+  if (!res.ok) throw new Error(`Excel dosyası bulunamadı: ${EXCEL_URL}`);
+  const buf = await res.arrayBuffer();
+  const wb = XLSX.read(buf, { type: 'array', cellDates:true });
+  const wsName = wb.SheetNames[0]; // Personel
+  const ws = wb.Sheets[wsName];
+
+  const allRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true, cellDates:true });
+  
+  // Satır 2 (index 1) başlık, satır 3 (index 2) açıklama, veri satır 4'ten
+  const headers = allRows[1] || [];
+  const dataRows = allRows.slice(3);
+
+  return dataRows
+    .filter(r => r[0] && String(r[0]).trim())
+    .map(r => {
+      const parseDate = (v) => parseXlsxDate(v);
+      const normYN = (v) => {
+        if (!v && v !== true) return false;
+        if (v === true) return true;
+        const s = String(v).trim().toLowerCase();
+        return s === 'evet' || s === 'e' || s === '1' || s === 'true';
+      };
+      const normSkor = (v) => {
+        const n = parseFloat(v);
+        return isNaN(n) ? null : Math.round(n);
+      };
+
+      return {
+        name:      String(r[0] || '').trim(),
+        email:     String(r[1] || '').toLowerCase().trim(),
+        lokasyon:  String(r[2] || '').trim(),
+        rol:       String(r[3] || '').replace(/\n/g,' ').trim(),
+        dept:      String(r[4] || '').trim(),
+        kanGrubu:  String(r[5] || '').trim(),
+        ayakkabi:  String(r[6] || '').trim(),
+        beden:     String(r[7] || '').trim(),
+        acilEkip:  normYN(r[8]),
+        arac:      normYN(r[9]),
+        saglikT:   parseDate(r[10]),   // K - Sağlık Raporu Tarihi
+        temelT:    parseDate(r[11]),   // L - Temel ISG Eğitim Tarihi
+        surusT:    parseDate(r[12]),   // M - Güvenli Sürüş Tarihi
+        yuksekT:   parseDate(r[13]),   // N - Yüksekte Çalışma Tarihi
+        ilkyardimT:parseDate(r[14]),   // O - İlkyardım Tarihi
+        kurtarmaT: parseDate(r[15]),   // P - Kurtarma Tarihi
+        sondurmeT: parseDate(r[16]),   // Q - Söndürme Tarihi
+        temsilciT: parseDate(r[17]),   // R - Çalışan Temsilcisi Eğitim Tarihi
+        kkdT:      parseDate(r[18]),   // S - KKD Zimmet Tarihi
+        meslekiT:  parseDate(r[19]),   // T - Mesleki Eğitim Tarihi
+        isgSkor:   normSkor(r[20]),    // U - ISG Skoru (Excel formül sonucu)
+        onedrive:  String(r[21] || '').trim(), // V - OneDrive Linki
+      };
+    });
+}
+
+// ─── Yardımcılar ────────────────────────────
+
+function isSaha(p) { return p.rol && p.rol.toLowerCase().includes('saha'); }
+
+// Eğitim geçerliliği kontrolü (tarih bazlı, role göre)
+function egitimGecerli(tarih, gunSinir) {
+  if (!tarih) return false;
+  const gecenGun = Math.round((today - tarih) / 864e5);
+  return gecenGun <= gunSinir;
+}
+
+// Acil grup zorunluluğu: Saha VEYA Acil Ekip = Evet → en az 1'i yeterli
+function acilGrupZorunlu(p) { return isSaha(p) || p.acilEkip; }
+function acilGrupGecerli(p) {
+  return egitimGecerli(p.ilkyardimT,1095) || egitimGecerli(p.kurtarmaT,1095) || egitimGecerli(p.sondurmeT,1095);
+}
+
+// Excel'deki ISG Skorunu kullan, yoksa basit hesapla
+function getScore(p) {
+  if (p.isgSkor !== null) return p.isgSkor;
+  const saha = isSaha(p);
+  let puan = 0, toplam = 0;
+  // Herkes: Sağlık Raporu
+  toplam++; if (egitimGecerli(p.saglikT, saha ? 365 : 1825)) puan++;
+  // Herkes: Temel ISG
+  toplam++; if (egitimGecerli(p.temelT, saha ? 365 : 1095)) puan++;
+  // Araç = Evet: Güvenli Sürüş
+  if (p.arac) { toplam++; if (egitimGecerli(p.surusT, 730)) puan++; }
+  // Saha: Yüksekte Çalışma
+  if (saha) { toplam++; if (egitimGecerli(p.yuksekT, 365)) puan++; }
+  // Saha VEYA Acil Ekip: İlkyardım/Kurtarma/Söndürme'den en az 1
+  if (acilGrupZorunlu(p)) { toplam++; if (acilGrupGecerli(p)) puan++; }
+  // Saha: KKD ve Mesleki
+  if (saha) {
+    toplam++; if (p.kkdT) puan++;
+    toplam++; if (p.meslekiT) puan++;
+  }
+  return toplam > 0 ? Math.round(puan/toplam*100) : 0;
+}
+
+// ISG Skoru renkleri: <60 kırmızı, 60-75 sarı, 75+ yeşil (koyu, okunaklı)
+function scoreColor(s) { return s >= 75 ? '#0d6e0d' : s >= 60 ? '#8a5200' : '#c0000a'; }
+function scoreChip(s)  { return s >= 75 ? 'cg' : s >= 60 ? 'ca' : 'cr'; }
+function scoreLabel(s) { return s >= 75 ? 'İyi' : s >= 60 ? 'İzlemede' : 'Kritik'; }
+// Bar rengi gün sayısına göre: 120+ gün yeşil, 60-120 sarı, 60 altı kırmızı
+function barColorByDays(dl) {
+  if (dl === null) return '#0d6e0d';
+  if (dl < 0)   return '#c0000a';
+  if (dl < 60)  return '#c0000a';
+  if (dl < 120) return '#d97700';
+  return '#0d6e0d';
+}
+function initials(n)   { const pts = String(n).trim().split(' '); return (pts[0][0]+(pts[pts.length-1][0]||'')).toUpperCase(); }
+
+function daysLeft(d) {
+  if (!d) return null;
+  return Math.round((d - today) / 864e5);
+}
+
+function leftLbl(dl) {
+  if (dl === null) return '';
+  const col = barColorByDays(dl);
+  if (dl < 0)  return `<span style="color:${col};font-weight:600;">${Math.abs(dl)} gün geçti</span>`;
+  return `<span style="color:${col};font-weight:600;">${dl} gün kaldı</span>`;
+}
+
+function fmtDate(d) {
+  if (!d) return '-';
+  const dt = d instanceof Date ? d : new Date(d);
+  return isNaN(dt) ? '-' : dt.toLocaleDateString('tr-TR');
+}
+
+// ─── Genel Bakış ────────────────────────────
+
+function renderOzet(items) {
+  const total = items.length;
+  const skorlar = items.map(getScore);
+  const avg = Math.round(skorlar.reduce((a,b)=>a+b,0)/total);
+  const saha = isSaha;
+
+  // Sağlık raporu geçerli olanlar
+  const sagOk = items.filter(p => {
+    const s = isSaha(p);
+    return egitimGecerli(p.saglikT, s ? 365 : 1825);
+  }).length;
+  const sagPct = Math.round(sagOk/total*100);
+
+  // Temel ISG geçerli olanlar
+  const temelOk = items.filter(p => egitimGecerli(p.temelT, isSaha(p)?365:1095)).length;
+  const temelPct = Math.round(temelOk/total*100);
+
+  // Lokasyon skorları
+  const lokMap = {};
+  items.forEach(p => {
+    const l = p.lokasyon || 'Diğer';
+    if (!lokMap[l]) lokMap[l] = [];
+    lokMap[l].push(getScore(p));
+  });
+  const lokCards = Object.entries(lokMap).slice(0,3).map(([lok, sc]) => {
+    const a = Math.round(sc.reduce((x,y)=>x+y,0)/sc.length);
+    const col = scoreColor(a);
+    return `<div class="lok-card">
+      <div class="lok-city">${lok}</div>
+      <div class="lok-score" style="color:${col};">${a}</div>
+      <div class="lok-bar-bg"><div class="lok-bar-fill" style="width:${a}%;background:${col};"></div></div>
+      <div class="lok-meta">${sc.length} çalışan · ${scoreLabel(a)}</div>
+    </div>`;
+  }).join('');
+
+  // Departman bazlı
+  const deptMap = {};
+  items.forEach(p => {
+    const d = p.dept || 'Diğer';
+    if (!deptMap[d]) deptMap[d] = {temel:0,saglik:0,top:0};
+    deptMap[d].top++;
+    if (egitimGecerli(p.temelT, isSaha(p)?365:1095)) deptMap[d].temel++;
+    if (egitimGecerli(p.saglikT, isSaha(p)?365:1825)) deptMap[d].saglik++;
+  });
+
+  const deptEgRows = Object.entries(deptMap).sort((a,b)=>b[1].temel/b[1].top - a[1].temel/a[1].top).slice(0,8).map(([d,v])=>{
+    const p = Math.round(v.temel/v.top*100);
+    const col = p>=80?'#4E0052':p>=60?'#EF9F27':'#E24B4A';
+    return `<div class="brow"><span class="bl">${d}</span><div class="bb"><div class="bf" style="width:${p}%;background:${col};"></div></div><span class="bp">${p}%</span></div>`;
+  }).join('');
+
+  const deptSagRows = Object.entries(deptMap).sort((a,b)=>b[1].saglik/b[1].top - a[1].saglik/a[1].top).slice(0,8).map(([d,v])=>{
+    const p = Math.round(v.saglik/v.top*100);
+    const col = p>=80?'#4E0052':p>=60?'#EF9F27':'#E24B4A';
+    return `<div class="brow"><span class="bl">${d}</span><div class="bb"><div class="bf" style="width:${p}%;background:${col};"></div></div><span class="bp">${p}%</span></div>`;
+  }).join('');
+
+  document.getElementById('ozet-body').innerHTML = `
+    <div class="kpi3">
+      <div class="kpi"><div class="kl">Şirket Geneli İSG Skoru</div><div class="kv" style="color:${scoreColor(avg)};">${avg}</div><div class="ks ks-m">${total} çalışan</div></div>
+      <div class="kpi"><div class="kl">Sağlık Raporu</div><div class="kv">${sagPct}<span style="font-size:14px;color:var(--sub);">%</span></div><div class="ks ${sagOk<total?'ks-r':'ks-g'}">${total-sagOk > 0 ? '▼ '+(total-sagOk)+' kişi eksik' : '✓ Tamamlandı'}</div></div>
+      <div class="kpi"><div class="kl">Temel İSG Eğitimi</div><div class="kv">${temelPct}<span style="font-size:14px;color:var(--sub);">%</span></div><div class="ks ${temelPct>=80?'ks-g':'ks-a'}">${temelOk} kişi güncel</div></div>
+    </div>
+    <div class="sec">Lokasyon bazlı İSG skoru</div>
+    <div class="lok-grid">${lokCards}</div>
+    <div class="sec">Departman bazlı tamamlama oranları</div>
+    <div class="grid2">
+      <div class="card-pad"><div class="card-title">Temel ISG Eğitim tamamlama</div>${deptEgRows}</div>
+      <div class="card-pad"><div class="card-title">Sağlık raporu tamamlama</div>${deptSagRows}</div>
+    </div>
+    <div class="sec">İş Kazaları & Ramak Kala</div>
+    <div id="ozet-kaza-body"><div style="font-size:11px;color:var(--sub);padding:12px 0;">Yükleniyor...</div></div>`;
+}
+
+// ─── Kişisel Sayfa ───────────────────────────
+
+function renderKisisel(p) {
+  const score = getScore(p);
+  const sc = scoreColor(score);
+  const av = initials(p.name);
+  const dept = [p.lokasyon, p.rol, p.dept].filter(Boolean).join(' · ');
+  const saha = isSaha(p);
+
+  // Etiketler: rol + eğitim bazlı yetkinlik rozetleri
+  const roles = [p.rol];
+  if (p.arac) roles.push('Araç Kullanan');
+  // Eğitim bazlı rozetler — tarih dolu VE geçerliyse göster
+  if (egitimGecerli(p.ilkyardimT, 1095)) roles.push('İlkyardımcı');
+  if (egitimGecerli(p.kurtarmaT,  1095)) roles.push('Arama & Kurtarma Ekibi');
+  if (egitimGecerli(p.sondurmeT,  1095)) roles.push('Yangın Söndürme Ekibi');
+  const roleChips = roles.map(r => `<span class="rchip">${r}</span>`).join('');
+
+  // Uyarılar — tüm zorunlu eğitimler kontrol edilir
+  const alerts = [];
+  // Herkes: Sağlık Raporu
+  if (!egitimGecerli(p.saglikT, saha ? 365 : 1825))
+    alerts.push({t:'r',i:'📋',title:'Sağlık raporu eksik veya süresi dolmuş',sub:`Sağlık raporunuzu İSG uzmanına iletiniz. (${saha?'Saha: 1 yıl':'Ofis: 5 yıl'})`,btn:'Talep Et',konu:'Sağlık Raporu Talebi',bc:'#c0000a'});
+  // Herkes: Temel ISG
+  if (!egitimGecerli(p.temelT, saha ? 365 : 1095))
+    alerts.push({t:'r',i:'🎓',title:'Temel ISG eğitimi eksik veya süresi dolmuş',sub:`Temel ISG eğitiminizi yenilemeniz gerekmektedir. (${saha?'Saha: 1 yıl':'Ofis: 3 yıl'})`,btn:'Eğitim Talep Et',konu:'Temel ISG Eğitimi Talebi',bc:'#c0000a'});
+  // Araç = Evet: Güvenli Sürüş
+  if (p.arac && !egitimGecerli(p.surusT, 730))
+    alerts.push({t:'r',i:'🚗',title:'Güvenli Sürüş eğitimi eksik/süresi dolmuş',sub:'Araç kullandığınız için 2 yılda bir yenilenmesi zorunludur.',btn:'Eğitim Talep Et',konu:'Güvenli Sürüş Eğitimi Talebi',bc:'#c0000a'});
+  // Saha: Yüksekte Çalışma
+  if (saha && !egitimGecerli(p.yuksekT, 365))
+    alerts.push({t:'r',i:'⛑️',title:'Yüksekte Çalışma eğitimi eksik veya süresi dolmuş',sub:'Saha çalışanı olduğunuz için yılda bir yenilenmesi zorunludur.',btn:'Eğitim Talep Et',konu:'Yüksekte Çalışma Eğitimi Talebi',bc:'#c0000a'});
+  // Saha VEYA Acil Ekip: Acil grup
+  if (acilGrupZorunlu(p) && !acilGrupGecerli(p))
+    alerts.push({t:'r',i:'🚨',title:'Acil durum eğitimi eksik',sub:'İlkyardım, Kurtarma veya Söndürme eğitimlerinden en az birini almanız zorunludur.',btn:'Eğitim Talep Et',konu:'Acil Durum Eğitimi Talebi',bc:'#c0000a'});
+  // Saha: KKD
+  if (saha && !p.kkdT)
+    alerts.push({t:'a',i:'🦺',title:'KKD Zimmet Formu yok',sub:'Kişisel Koruyucu Donanım zimmet formunuz eksik.',btn:'Talep Et',konu:'KKD Zimmet Formu Talebi',bc:'#d97700'});
+  // Saha: Mesleki Eğitim
+  if (saha && !p.meslekiT)
+    alerts.push({t:'a',i:'📚',title:'Mesleki Eğitim Belgesi eksik',sub:'Saha çalışanı olduğunuz için mesleki eğitim belgeniz gereklidir.',btn:'Talep Et',konu:'Mesleki Eğitim Belgesi Talebi',bc:'#d97700'});
+  if (alerts.length===0) alerts.push({t:'g',i:'✅',title:'Tüm zorunlu işlemler güncel',sub:'Profilinizde eksik işlem bulunmuyor.',btn:null});
+  const alertsHtml = alerts.map(a=>`<div class="alert al-${a.t}"><span class="ai">${a.i}</span><div class="ab"><div class="at">${a.title}</div><div class="as">${a.sub}</div>${a.btn?`<a href="mailto:${ISG_EMAIL}?subject=${encodeURIComponent(a.konu + ' - ' + p.name)}&body=${encodeURIComponent('Merhaba,\n\n' + p.name + ' adına ' + a.konu + ' talebinde bulunuyorum.\n\nİlgili kişi: ' + p.name + '\nDepartman: ' + p.dept + '\nLokasyon: ' + p.lokasyon)}" class="abtn" style="background:${a.bc};display:inline-block;text-decoration:none;">${a.btn}</a>`:''}</div></div>`).join('');
+
+  // Acil grup durumu
+  const acilZorunlu = acilGrupZorunlu(p);
+  const acilOk      = acilGrupGecerli(p);
+  const acilAciklama = acilOk
+    ? '1 eğitim yeterli · Kapsandı'
+    : acilZorunlu ? '1 eğitim zorunlu · Alınmamış' : 'Zorunlu değil';
+
+  // Eğitimler (tarih bazlı, güncel zorunluluk mantığı)
+  const egitimler = [
+    {n:'Sağlık Raporu',      tarih: p.saglikT,    sure: saha?'1 yıl':'5 yıl', gun: saha?365:1825,  zorunlu:true,         aciklamaEk:''},
+    {n:'Temel ISG Eğitimi',  tarih: p.temelT,     sure: saha?'1 yıl':'3 yıl', gun: saha?365:1095,  zorunlu:true,         aciklamaEk:''},
+    {n:'Güvenli Sürüş',      tarih: p.surusT,     sure:'2 yıl',               gun:730,              zorunlu:p.arac,       aciklamaEk: p.arac?'':'Araç kullanmıyorsunuz'},
+    {n:'Yüksekte Çalışma',   tarih: p.yuksekT,    sure:'1 yıl',               gun:365,              zorunlu:saha,         aciklamaEk: saha?'':'Ofis çalışanı'},
+    // Acil grup — 3'ü birden göster, durumlarını acilZorunlu/acilOk'a göre etiketle
+    {n:'İlkyardım',          tarih: p.ilkyardimT, sure:'3 yıl',               gun:1095,             zorunlu:acilZorunlu,  aciklamaEk: acilAciklama, acilGrup:true},
+    {n:'Kurtarma',           tarih: p.kurtarmaT,  sure:'3 yıl',               gun:1095,             zorunlu:false,        aciklamaEk: acilAciklama, acilGrup:true},
+    {n:'Söndürme',           tarih: p.sondurmeT,  sure:'3 yıl',               gun:1095,             zorunlu:false,        aciklamaEk: acilAciklama, acilGrup:true},
+    {n:'Çalışan Temsilcisi', tarih: p.temsilciT,  sure:'3 yıl',               gun:1095,             zorunlu:false,        aciklamaEk:'İsteğe bağlı'},
+    {n:'KKD Zimmet',         tarih: p.kkdT,       sure:'Süresiz',             gun:99999,            zorunlu:saha,         aciklamaEk: saha?'':'Ofis çalışanı'},
+    {n:'Mesleki Eğitim',     tarih: p.meslekiT,   sure:'Süresiz',             gun:99999,            zorunlu:saha,         aciklamaEk: saha?'':'Ofis çalışanı'},
+  ].filter(e => e.zorunlu || e.tarih || e.acilGrup);
+
+  const zorH = egitimler.map(e => {
+    const dl = (e.tarih && e.gun < 90000) ? daysLeft(new Date(e.tarih.getTime() + e.gun * 864e5)) : null;
+    const barCol = barColorByDays(dl);
+
+    if (!e.tarih) {
+      // Acil grup: kapsandıysa yeşil, zorunluysa kırmızı, değilse gri
+      const etiket = e.acilGrup && acilOk
+        ? `<span class="chip cg">Kapsandı</span>`
+        : e.acilGrup && acilZorunlu
+          ? `<span class="chip cr">Zorunlu — 1 eğitim alın</span>`
+          : e.acilGrup
+            ? `<span class="chip cgr">Zorunlu değil</span>`
+            : e.zorunlu
+              ? `<span class="chip cr">Alınmamış</span>`
+              : `<span class="chip cgr">—</span>`;
+      const alt = e.aciklamaEk || (e.zorunlu ? 'Zorunlu' : 'Gerekli değil');
+      const talepBtn = e.zorunlu && !e.acilGrup
+        ? `<a href="mailto:${ISG_EMAIL}?subject=${encodeURIComponent(e.n+' Eğitim Talebi - '+p.name)}&body=${encodeURIComponent('Merhaba,\n\n'+p.name+' adına '+e.n+' eğitimi talep ediyorum.\n\nDepartman: '+p.dept+'\nLokasyon: '+p.lokasyon)}" class="abtn" style="background:#d97700;display:inline-block;text-decoration:none;font-size:10px;padding:3px 10px;border-radius:6px;color:#fff;margin-top:4px;">Talep Et</a>`
+        : '';
+      return `<div class="val-row"><div class="val-top"><span class="val-name">${e.n}</span>${etiket}</div><div style="font-size:10px;color:var(--sub);margin-top:2px;">${alt} · ${e.sure}</div>${talepBtn}</div>`;
+    }
+
+    const ef = e.gun < 90000 ? fmtDate(new Date(e.tarih.getTime() + e.gun*864e5)) : null;
+    return `<div class="val-row">
+      <div class="val-top"><span class="val-name">${e.n}</span><span class="val-date">${ef ? 'Bitiş: '+ef : 'Alındı: '+fmtDate(e.tarih)}</span></div>
+      ${dl !== null ? `<div class="val-bar-bg"><div class="val-bar-fill" style="width:${Math.max(0,Math.min(100,Math.round(dl/e.gun*100)))}%;background:${barCol};"></div></div>` : ''}
+      <div class="val-bottom"><span>${dl !== null ? leftLbl(dl) : '<span style="color:#0d6e0d;">✓ Geçerli</span>'}</span><span class="val-dur">${e.aciklamaEk || e.sure}</span></div>
+    </div>`;
+  }).join('');
+
+  const tamSay = egitimler.filter(e => {
+    if (!e.tarih) return false;
+    if (e.gun >= 90000) return true;
+    const dl = daysLeft(new Date(e.tarih.getTime() + e.gun*864e5));
+    return dl >= 0;
+  }).length;
+  const topSay = egitimler.length;
+  const pp = Math.round(tamSay/topSay*100);
+  const bc2 = pp>=85?'#4E0052':pp>=65?'#EF9F27':'#E24B4A';
+
+  // Dokümanlar
+  const docs = [
+    {i:'📋', n:'Sağlık Raporu',          tarih: p.saglikT,    aciklama: p.saglikT ? fmtDate(p.saglikT) : 'Eksik'},
+    {i:'🦺', n:'KKD Zimmet Formu',        tarih: p.kkdT,       aciklama: p.kkdT ? fmtDate(p.kkdT) : 'Eksik'},
+    {i:'📄', n:'Mesleki Eğitim Belgesi',  tarih: p.meslekiT,   aciklama: p.meslekiT ? fmtDate(p.meslekiT) : 'Eksik'},
+  ];
+  const docH = docs.map(d=>{
+    const btn = d.tarih
+      ? `<button class="doc-btn" onclick="alert('Bu özellik OneDrive linki ile entegre edilecek.')">Görüntüle</button>`
+      : `<a href="mailto:${ISG_EMAIL}?subject=${encodeURIComponent(d.n+' Talebi - '+p.name)}&body=${encodeURIComponent('Merhaba,\n\n'+p.name+' adına '+d.n+' belgesi talep ediyorum.\n\nDepartman: '+p.dept+'\nLokasyon: '+p.lokasyon)}" class="doc-btn miss" style="text-decoration:none;">Talep Et</a>`;
+    return `<div class="doc-link">
+      <div class="doc-ico" style="background:${d.tarih?'#EAF3DE':'#FCEBEB'};">${d.i}</div>
+      <div class="doc-info"><div class="doc-name">${d.n}</div><div class="doc-meta">${d.aciklama}</div></div>
+      ${btn}
+    </div>`;
+  }).join('');
+
+  // OneDrive butonu
+  const onedriveHtml = p.onedrive && p.onedrive.length > 4 && p.onedrive !== 'OneDrive paylaşım linki'
+    ? `<a href="${p.onedrive}" target="_blank" class="onedrive-btn">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10.5 5.5C11.8 3.4 14.1 2 16.7 2C20.2 2 23 4.8 23 8.3C23 8.8 22.9 9.3 22.8 9.8C24.1 10.5 25 11.9 25 13.5C25 15.9 23 17.9 20.6 18H5.4C3.5 18 2 16.5 2 14.6C2 13 3 11.7 4.4 11.2C4.1 10.6 4 9.9 4 9.2C4 6.6 6.1 4.5 8.7 4.5C9.4 4.5 10 4.7 10.5 5.5Z" fill="currentColor" opacity="0.85"/>
+        </svg>
+        OneDrive Klasörümü Aç
+      </a>`
+    : `<div style="font-size:11px;color:var(--sub);text-align:center;padding:10px;background:#f5f0f7;border-radius:8px;">OneDrive linki henüz eklenmemiş</div>`;
+
+  // Kişisel bilgiler
+  const infoHtml = `
+    <div class="info-grid">
+      <div class="info-row"><span class="info-lbl">Kan Grubu</span><span class="info-val">${p.kanGrubu || '-'}</span></div>
+      <div class="info-row"><span class="info-lbl">Lokasyon</span><span class="info-val">${p.lokasyon || '-'}</span></div>
+      <div class="info-row"><span class="info-lbl">Ayakkabı No</span><span class="info-val">${p.ayakkabi || '-'}</span></div>
+      <div class="info-row"><span class="info-lbl">Beden</span><span class="info-val">${p.beden || '-'}</span></div>
+      <div class="info-row"><span class="info-lbl">Acil Ekip</span><span class="info-val">${p.acilEkip ? '✓ Evet' : '– Hayır'}</span></div>
+      <div class="info-row"><span class="info-lbl">Araç Kullanan</span><span class="info-val">${p.arac ? '✓ Evet' : '– Hayır'}</span></div>
+    </div>`;
+
+  window._kData = { pp, bc2, zorH, docH, tamSay, topSay, alertsHtml, roleChips, av, name:p.name, dept, score, sc, infoHtml, onedriveHtml };
+  renderKisiselBody();
+}
+
+function renderKisiselBody() {
+  const d = window._kData;
+  const heroHtml = `<div class="hero">
+    <div class="htop">
+      <div class="hav">${d.av}</div>
+      <div class="hinfo"><div class="hname">${d.name}</div><div class="hdept">${d.dept}</div></div>
+      <div class="score-badge"><div class="score-big" style="color:${d.sc};">${d.score}</div><div class="score-lbl">İSG Skorum</div></div>
+    </div>
+    <div class="rchips">${d.roleChips}</div>
+  </div>${d.alertsHtml}`;
+
+  let body = '';
+  if (currentKSub === 'egitim') {
+    body = `<div class="sec">Zorunlu eğitimlerim (${d.tamSay}/${d.topSay})</div>
+      <div class="card-pad" style="padding-bottom:8px;">
+        <div class="pbar-wrap"><div class="pbar-head"><span class="pbar-lbl">Genel tamamlama</span><span class="pbar-pct">%${d.pp}</span></div><div class="pbar-bg"><div class="pbar-fill" style="width:${d.pp}%;background:${d.bc2};"></div></div></div>
+        ${d.zorH}
+      </div>`;
+  } else if (currentKSub === 'dokuman') {
+    body = `<div class="sec">Dokümanlarım</div>
+      <div class="card-pad">${d.docH}</div>
+      <div class="sec">OneDrive Klasörüm</div>
+      <div class="card-pad">${d.onedriveHtml}</div>`;
+  } else {
+    body = `<div class="sec">Kişisel Bilgilerim</div>
+      <div class="card-pad">${d.infoHtml}</div>`;
+  }
+  document.getElementById('kisisel-body').innerHTML = heroHtml + `<div style="padding-top:14px;">${body}</div>`;
+}
+
+// ─── İSG Uzman Paneli ───────────────────────
+
+function renderIsg(items) {
+  const total = items.length;
+  const sagEksik = items.filter(p => !egitimGecerli(p.saglikT, isSaha(p)?365:1825)).length;
+  const kritik   = items.filter(p => getScore(p) < 60).length;
+  const temelEksik = items.filter(p => !egitimGecerli(p.temelT, isSaha(p)?365:1095)).length;
+
+  // Tüm çalışanlar tablosu
+  const allRows = [...items].sort((a,b)=>getScore(a)-getScore(b)).map(p=>{
+    const s = getScore(p);
+    const sagOk = egitimGecerli(p.saglikT, isSaha(p)?365:1825);
+    const temelOk = egitimGecerli(p.temelT, isSaha(p)?365:1095);
+    return `<div class="crow">
+      <div class="cleft">
+        <div class="cn">${p.name}</div>
+        <div class="cm">${p.lokasyon} · ${p.rol} · ${p.dept}</div>
+      </div>
+      <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+        <div style="font-size:14px;font-weight:700;color:${scoreColor(s)};min-width:28px;text-align:right;">${s}</div>
+        <span class="chip ${scoreChip(s)}">${scoreLabel(s)}</span>
+        <span class="chip ${sagOk?'cg':'cr'}" style="font-size:9px;">Sağlık</span>
+        <span class="chip ${temelOk?'cg':'cr'}" style="font-size:9px;">ISG</span>
+        ${p.onedrive && p.onedrive.length>4 && p.onedrive!=='OneDrive paylaşım linki' ? `<a href="${p.onedrive}" target="_blank" class="doc-btn drive" style="font-size:9px;padding:2px 8px;">📁</a>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('isg-body').innerHTML = `
+    <div class="kpi3">
+      <div class="kpi"><div class="kl">Sağlık Raporu Eksik</div><div class="kv" style="color:#A32D2D;">${sagEksik}</div><div class="ks ks-r">acil takip</div></div>
+      <div class="kpi"><div class="kl">Temel ISG Eksik</div><div class="kv" style="color:#704200;">${temelEksik}</div><div class="ks ks-a">güncelleme gerek</div></div>
+      <div class="kpi"><div class="kl">Kritik Personel</div><div class="kv" style="color:#A32D2D;">${kritik}</div><div class="ks ks-r">skor &lt;60</div></div>
+    </div>
+    <div class="sec">Tüm personel · İSG durumu</div>
+    <div class="card">${allRows || '<div class="crow"><div class="cleft"><div class="cn" style="color:#1a5200;">Tüm personel iyi durumda</div></div></div>'}</div>`;
+}
+
+// ─── Kişi seçici ────────────────────────────
+// URL ?kisi=ahmet.yilmaz şeklinde e-posta kullanıcı adıyla filtrele
+// Örnek: index.html?kisi=ahmet.yilmaz → sadece Ahmet Yılmaz'ı göster
+// ISG uzmanları veya admin için filtresiz erişim: index.html?admin=1
+
+function getUrlParam(key) {
+  return new URLSearchParams(window.location.search).get(key);
+}
+
+function buildSwitcher(items) {
+  const kisiParam  = getUrlParam('kisi');   // ör: ahmet.yilmaz (email'in @ öncesi)
+  const adminParam = getUrlParam('admin');  // admin=1 ise herkesi göster
+
+  // Kişi filtresi: URL'de ?kisi=xxx varsa sadece o kişiyi göster
+  let gorunurItems = items;
+  if (kisiParam && !adminParam) {
+    const filtered = items.filter(p => {
+      const emailUser = p.email.split('@')[0].toLowerCase();
+      return emailUser === kisiParam.toLowerCase() || p.name.toLowerCase().replace(/\s+/g,'.') === kisiParam.toLowerCase();
+    });
+    if (filtered.length > 0) gorunurItems = filtered;
+  }
+
+  const sw = document.getElementById('per-switcher');
+
+  // Tek kişi görünüyorsa seçici şeridini tamamen gizle
+  if (gorunurItems.length <= 1) {
+    sw.style.display = 'none';
+    renderKisisel(gorunurItems[0] || items[0]);
+    return;
+  }
+
+  sw.style.display = 'flex';
+  gorunurItems.forEach((p, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'pswb' + (i===0?' active':'');
+    btn.textContent = p.name.split(' ')[0] + (p.dept ? ' — '+p.dept : '');
+    btn.onclick = () => {
+      document.querySelectorAll('.pswb').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPerIdx = i;
+      renderKisisel(gorunurItems[i]);
+    };
+    sw.appendChild(btn);
+  });
+  renderKisisel(gorunurItems[0]);
+}
+
+// ─── Tab navigasyon ─────────────────────────
+
+function showTab(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-bar .tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('t-'+id).classList.add('active');
+  el.classList.add('active');
+  if (id==='yuklenici' && window._yukItems) renderYuklenici(window._yukItems);
+  if (id==='kazalar'   && window._kazaItems) renderKazalar(window._kazaItems);
+}
+
+function showKSub(sub, el) {
+  currentKSub = sub;
+  document.querySelectorAll('[id^="ksub-"]').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if (window._kData) renderKisiselBody();
+}
+window.showKSub = showKSub;
+
+// ─── Yüklenici Excel okuma ───────────────────
+// Yüklenici sheet sütunları:
+// A: Firma Adı  B: İş Kolu (Arıza/Kurulum/Rollout)  C: Lokasyon
+// D: Denetim Tarihi  E: Denetim Puanı  F: Kritik Bulgu Sayısı
+// G: Aksiyon Durumu  H: Notlar
+
+async function loadYuklenici() {
+  const res = await fetch(EXCEL_URL);
+  if (!res.ok) throw new Error(`Excel bulunamadı: ${EXCEL_URL}`);
+  const buf = await res.arrayBuffer();
+  const wb  = XLSX.read(buf, { type:'array', cellDates:true });
+  const wsName = wb.SheetNames.find(s => s.toLowerCase().includes('üklenici') || s.toLowerCase().includes('yuklenici')) || wb.SheetNames[1];
+  if (!wsName) return [];
+  const ws   = wb.Sheets[wsName];
+  // raw:true → sayılar sayı, tarihler Date nesnesi olarak gelir
+  const rows = XLSX.utils.sheet_to_json(ws, { header:1, defval:'', raw:true, cellDates:true });
+  // Satır 0 başlık, satır 1'den veri
+  return rows.slice(1).filter(r => r[0] && String(r[0]).trim()).map(r => {
+    // Tarih: Date nesnesi, string veya Excel serial number olabilir
+    const tarih = parseXlsxDate(r[3]);
+    return {
+      firma:   String(r[0]).trim(),
+      iskolu:  String(r[1]).trim(),
+      lokasyon:String(r[2]).trim(),
+      tarih,
+      ay:      tarih ? tarih.getMonth() : -1,
+      yil:     tarih ? tarih.getFullYear() : 0,
+      puan:    parseFloat(r[4]) || 0,
+      kritik:  parseInt(r[5])   || 0,
+      aksiyon: String(r[6]).trim(),
+      notlar:  String(r[7]).trim(),
+    };
+  });
+}
+
+// ─── Yüklenici render ────────────────────────
+
+const IS_KOLLARI = ['Arıza','Kurulum','Rollout'];
+const IK_RENK   = { 'Arıza':'#4E0052', 'Kurulum':'#1D9E75', 'Rollout':'#378ADD' };
+const AY_ADI    = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const AY_TAM    = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+let yukSeciliAy = 'tum'; // 'tum' veya 'MM-YYYY'
+
+function yukScoreColor(s){ return s>=75?'#0d6e0d':s>=60?'#8a5200':'#c0000a'; }
+function yukChip(s)      { return s>=75?'cg':s>=60?'ca':'cr'; }
+function yukLabel(s)     { return s>=75?'İyi':s>=60?'İzlemede':'Kritik'; }
+
+function renderYuklenici(items) {
+  window._yukItems = items;
+
+  // Mevcut ayları çıkar (benzersiz, sıralı) — tarihi null olanları atla
+  const aySet = new Set();
+  items.forEach(r => {
+    if (r.tarih && r.ay >= 0 && r.yil > 0) {
+      aySet.add(`${String(r.ay).padStart(2,'0')}-${r.yil}`);
+    }
+  });
+  const aylar = Array.from(aySet).sort((a,b) => {
+    const [am,ay] = a.split('-').map(Number);
+    const [bm,by] = b.split('-').map(Number);
+    return ay!==by ? ay-by : am-bm;
+  });
+
+  // Filtreli kayıtlar
+  const filtre = yukSeciliAy === 'tum'
+    ? items
+    : items.filter(r => `${String(r.ay).padStart(2,'0')}-${r.yil}` === yukSeciliAy);
+
+  // Her iş kolu için o dönemdeki ortalama
+  const kolOzet = IS_KOLLARI.map(kol => {
+    const kolItems = filtre.filter(r => r.iskolu === kol);
+    if (!kolItems.length) return { kol, avg: null, firmaCount: 0, kritik: 0 };
+    const avg    = Math.round(kolItems.reduce((s,r) => s+r.puan, 0) / kolItems.length);
+    const firmaSet = new Set(kolItems.map(r => r.firma));
+    const kritik = kolItems.filter(r => r.puan < 60).length;
+    return { kol, avg, firmaCount: firmaSet.size, kritik };
+  });
+
+  // Ay bazlı iş kolu ortalamaları (grafik için)
+  const grafAylar = aylar.slice(-6); // son 6 ay
+  const datasets  = IS_KOLLARI.map(kol => {
+    const data = grafAylar.map(ayKey => {
+      const [m, y] = ayKey.split('-').map(Number);
+      const kolAyItems = items.filter(r => r.iskolu===kol && r.ay===m && r.yil===y);
+      if (!kolAyItems.length) return null;
+      return Math.round(kolAyItems.reduce((s,r)=>s+r.puan,0)/kolAyItems.length);
+    });
+    return { label: kol, data, borderColor: IK_RENK[kol], backgroundColor: IK_RENK[kol]+'22',
+             tension:0.4, pointRadius:4, borderWidth:2, fill:false, spanGaps:true };
+  });
+
+  // Ay tab butonları
+  const ayTabsHtml = `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="yuk-ay-btn ${yukSeciliAy==='tum'?'active':''}" onclick="yukAySecim('tum',this)">Tümü</button>
+      ${aylar.map(a => {
+        const [m,y] = a.split('-').map(Number);
+        const lbl = AY_ADI[m] + (y !== today.getFullYear() ? ' '+y : '');
+        return `<button class="yuk-ay-btn ${yukSeciliAy===a?'active':''}" onclick="yukAySecim('${a}',this)">${lbl}</button>`;
+      }).join('')}
+    </div>`;
+
+  // 3 iş kolu kartı
+  const kolKartlar = kolOzet.map(k => {
+    const renk  = IK_RENK[k.kol];
+    const sc    = k.avg !== null ? yukScoreColor(k.avg) : '#8a5e8d';
+    const avgTxt= k.avg !== null ? k.avg : '—';
+    const chip  = k.avg !== null ? `<span class="chip ${yukChip(k.avg)}">${yukLabel(k.avg)}</span>` : `<span class="chip cgr">Veri yok</span>`;
+    return `<div class="kol-kart" style="border-top:3px solid ${renk};">
+      <div class="kol-baslik" style="color:${renk};">${k.kol}</div>
+      <div class="kol-puan" style="color:${sc};">${avgTxt}</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">${chip}</div>
+      <div class="kol-meta">${k.firmaCount} firma · ${k.kritik} kritik</div>
+    </div>`;
+  }).join('');
+
+  // Firma detay tablosu (filtreye göre)
+  const firmaBazli = {};
+  filtre.forEach(r => {
+    if (!firmaBazli[r.firma]) firmaBazli[r.firma] = { firma:r.firma, iskolu:r.iskolu, lokasyon:r.lokasyon, puanlar:[], kritik:0, acikAksiyon:0 };
+    firmaBazli[r.firma].puanlar.push(r.puan);
+    firmaBazli[r.firma].kritik += r.kritik;
+    if (r.aksiyon && r.aksiyon.toLowerCase().includes('açık')) firmaBazli[r.firma].acikAksiyon++;
+  });
+  const firmaRows = Object.values(firmaBazli)
+    .map(f => ({ ...f, avg: Math.round(f.puanlar.reduce((a,b)=>a+b,0)/f.puanlar.length) }))
+    .sort((a,b) => a.avg - b.avg)
+    .map(f => {
+      const renk = IK_RENK[f.iskolu] || '#8a5e8d';
+      return `<div class="crow">
+        <div class="cleft">
+          <div class="cn">${f.firma}</div>
+          <div class="cm">
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${renk};margin-right:4px;"></span>
+            ${f.iskolu} · ${f.lokasyon}
+            ${f.acikAksiyon ? `<span style="color:#c0000a;margin-left:6px;">⚠ ${f.acikAksiyon} açık aksiyon</span>` : ''}
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <div style="font-size:15px;font-weight:700;color:${yukScoreColor(f.avg)};">${f.avg}</div>
+          <span class="chip ${yukChip(f.avg)}">${yukLabel(f.avg)}</span>
+          ${f.kritik ? `<span class="chip cr" style="font-size:9px;">${f.kritik} bulgu</span>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+  const baslik = yukSeciliAy === 'tum'
+    ? 'Tüm dönem · firma bazlı'
+    : (() => { const [m,y]=yukSeciliAy.split('-').map(Number); return AY_TAM[m]+' '+y+' · firma bazlı'; })();
+
+  document.getElementById('yuk-body').innerHTML = `
+    ${ayTabsHtml}
+    <div class="kol-grid">${kolKartlar}</div>
+    <div class="sec">${baslik}</div>
+    <div class="card">${firmaRows || '<div class="crow"><div class="cleft"><div class="cn" style="color:var(--sub);">Bu dönemde kayıt yok</div></div></div>'}</div>
+    <div class="card-pad" style="margin-top:8px;">
+      <div class="card-title">İş kolu bazlı aylık trend${grafAylar.length===0?' (veri yok)':''}</div>
+      <div style="position:relative;width:100%;height:160px;"><canvas id="yukTrendC"></canvas></div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:8px;flex-wrap:wrap;">
+        ${IS_KOLLARI.map(k=>`<span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--sub);"><span style="display:inline-block;width:12px;height:3px;border-radius:2px;background:${IK_RENK[k]};"></span>${k}</span>`).join('')}
+      </div>
+    </div>`;
+
+  // Grafik
+  if (charts.yukTrend) { charts.yukTrend.destroy(); delete charts.yukTrend; }
+  if (grafAylar.length > 0) {
+    const ctx = document.getElementById('yukTrendC');
+    if (ctx) {
+      charts.yukTrend = new Chart(ctx, {
+        type: 'line',
+        data: { labels: grafAylar.map(a => { const [m,y]=a.split('-').map(Number); return AY_ADI[m]+(y!==today.getFullYear()?'\''+String(y).slice(2):''); }), datasets },
+        options: {
+          responsive:true, maintainAspectRatio:false,
+          plugins:{ legend:{ display:false } },
+          scales:{
+            x:{ grid:{color:'rgba(78,0,82,0.07)'}, ticks:{color:'#8a5e8d',font:{size:9}} },
+            y:{ min:0, max:100, grid:{color:'rgba(78,0,82,0.07)'}, ticks:{color:'#8a5e8d',font:{size:9},stepSize:25},
+                title:{display:true,text:'Ort. Puan',color:'#8a5e8d',font:{size:9}} }
+          }
+        }
+      });
+    }
+  }
+}
+
+window.yukAySecim = function(ay, el) {
+  yukSeciliAy = ay;
+  renderYuklenici(window._yukItems);
+};
+
+// ─── Genel Bakış — İş Kazası özeti ──────────
+function renderOzetKaza(items) {
+  const el = document.getElementById('ozet-kaza-body');
+  if (!el) return;
+
+  if (!items.length) {
+    el.innerHTML = `<div class="card-pad" style="text-align:center;color:var(--sub);font-size:11px;">Henüz olay kaydı yok.</div>`;
+    return;
+  }
+
+  const kazalar  = items.filter(i => i.tip === 'İş Kazası');
+  const ramaklar = items.filter(i => i.tip === 'Ramak Kala');
+  const topKayip = kazalar.reduce((s,i) => s+i.kayipGun, 0);
+  const aciklar  = items.filter(i => i.durum === 'Açık' || i.durum === 'Soruşturuluyor').length;
+
+  // Son 3 olay
+  const sonOlaylar = [...items]
+    .filter(i => i.tarih)
+    .sort((a,b) => b.tarih - a.tarih)
+    .slice(0, 3)
+    .map(i => {
+      const renk = i.tip==='İş Kazası' ? KAZA_RENK : RAMAK_RENK;
+      const durumChip = i.durum==='Kapalı'
+        ? `<span class="chip cg">Kapalı</span>`
+        : i.durum==='Soruşturuluyor'
+          ? `<span class="chip ca">Soruşturuluyor</span>`
+          : `<span class="chip cr">Açık</span>`;
+      return `<div class="crow">
+        <div class="cleft">
+          <div class="cn" style="display:flex;align-items:center;gap:6px;">
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${renk};flex-shrink:0;"></span>
+            ${i.kisi && i.kisi !== '—' ? i.kisi : i.tip}
+            <span style="font-size:10px;font-weight:400;color:var(--sub);">${fmtDate(i.tarih)}</span>
+          </div>
+          <div class="cm">${i.tip} · ${i.dept} · ${i.lokasyon}</div>
+        </div>
+        ${durumChip}
+      </div>`;
+    }).join('');
+
+  el.innerHTML = `
+    <div class="kpi3" style="margin-bottom:10px;">
+      <div class="kpi"><div class="kl">İş Kazası</div><div class="kv" style="color:${KAZA_RENK};">${kazalar.length}</div><div class="ks" style="color:${KAZA_RENK};">${topKayip} kayıp gün</div></div>
+      <div class="kpi"><div class="kl">Ramak Kala</div><div class="kv" style="color:${RAMAK_RENK};">${ramaklar.length}</div><div class="ks ks-m">bildirim</div></div>
+      <div class="kpi"><div class="kl">Açık / Soruşturulan</div><div class="kv" style="color:${aciklar?KAZA_RENK:'#0d6e0d'};">${aciklar}</div><div class="ks ${aciklar?'ks-r':'ks-g'}">${aciklar?'aksiyon bekliyor':'tümü kapalı'}</div></div>
+    </div>
+    <div class="card" style="margin-bottom:0;">${sonOlaylar || '<div class="crow"><div class="cleft"><div class="cn" style="color:var(--sub);">Kayıt yok</div></div></div>'}</div>`;
+}
+
+// ─── İş Kazası / Ramak Kala ──────────────────
+// Sheet: "Olaylar" (ya da içinde "olay"/"kaza" geçen sheet)
+// Sütunlar: A:Tarih B:Olay Tipi C:Departman D:Lokasyon
+//           E:Etkilenen Kişi F:Kayıp Gün G:Açıklama H:Durum
+
+async function loadKazalar() {
+  const res = await fetch(EXCEL_URL);
+  if (!res.ok) throw new Error(`Excel bulunamadı: ${EXCEL_URL}`);
+  const buf = await res.arrayBuffer();
+  const wb  = XLSX.read(buf, { type:'array', cellDates:true });
+  const wsName = wb.SheetNames.find(s => /olay|kaza|ramak/i.test(s)) || null;
+  if (!wsName) return [];
+  const ws   = wb.Sheets[wsName];
+  const rows = XLSX.utils.sheet_to_json(ws, { header:1, defval:'', raw:true, cellDates:true });
+  return rows.slice(1).filter(r => r[0] && String(r[0]).trim()).map(r => {
+    const tarih = parseXlsxDate(r[0]);
+    return {
+      tarih,
+      ay:      tarih ? tarih.getMonth() : -1,
+      yil:     tarih ? tarih.getFullYear() : 0,
+      tip:     String(r[1]).trim(),
+      dept:    String(r[2]).trim(),
+      lokasyon:String(r[3]).trim(),
+      kisi:    String(r[4]).trim(),
+      kayipGun:parseInt(r[5]) || 0,
+      aciklama:String(r[6]).trim(),
+      durum:   String(r[7]).trim(),
+    };
+  });
+}
+
+const KAZA_RENK   = '#c0000a';
+const RAMAK_RENK  = '#d97700';
+
+function renderKazalar(items) {
+  window._kazaItems = items;
+  if (!items.length) {
+    document.getElementById('kaza-body').innerHTML =
+      `<div class="card-pad" style="text-align:center;color:var(--sub);font-size:13px;padding:40px;">
+        Henüz olay kaydı yok.<br>
+        <small style="font-size:10px;margin-top:6px;display:block;">Excel'de "Olaylar" adında bir sheet oluşturun.</small>
+      </div>`;
+    return;
+  }
+
+  const kazalar  = items.filter(i => i.tip === 'İş Kazası');
+  const ramaklar = items.filter(i => i.tip === 'Ramak Kala');
+  const topKayip = kazalar.reduce((s,i)=>s+i.kayipGun,0);
+  const aciklar  = items.filter(i => i.durum === 'Açık' || i.durum === 'Soruşturuluyor').length;
+
+  // Ay bazlı grupla (son 12 ay)
+  const ayMap = {};
+  items.forEach(i => {
+    if (!i.tarih || i.ay < 0 || i.yil <= 0) return;
+    const key = `${String(i.ay).padStart(2,'0')}-${i.yil}`;
+    if (!ayMap[key]) ayMap[key] = {kaza:0, ramak:0};
+    if (i.tip==='İş Kazası') ayMap[key].kaza++;
+    else ayMap[key].ramak++;
+  });
+  const aylar = Object.keys(ayMap).sort((a,b)=>{
+    const [am,ay]=a.split('-').map(Number), [bm,by]=b.split('-').map(Number);
+    return ay!==by?ay-by:am-bm;
+  }).slice(-12);
+
+  // Departman bazlı
+  const deptMap = {};
+  items.forEach(i => {
+    if (!deptMap[i.dept]) deptMap[i.dept] = {kaza:0,ramak:0};
+    if (i.tip==='İş Kazası') deptMap[i.dept].kaza++;
+    else deptMap[i.dept].ramak++;
+  });
+  const deptRows = Object.entries(deptMap)
+    .sort((a,b)=>(b[1].kaza+b[1].ramak)-(a[1].kaza+a[1].ramak))
+    .map(([d,v])=>`<div class="crow">
+      <div class="cleft"><div class="cn">${d}</div></div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        ${v.kaza  ? `<span class="chip cr">${v.kaza} İş Kazası</span>`  : ''}
+        ${v.ramak ? `<span class="chip ca">${v.ramak} Ramak Kala</span>` : ''}
+      </div>
+    </div>`).join('');
+
+  // Olay listesi (son 20)
+  const olayRows = [...items]
+    .sort((a,b)=>(b.tarih||0)-(a.tarih||0))
+    .slice(0,20)
+    .map(i=>{
+      const renk  = i.tip==='İş Kazası' ? KAZA_RENK : RAMAK_RENK;
+      const durumChip = i.durum==='Kapalı'
+        ? `<span class="chip cg">Kapalı</span>`
+        : i.durum==='Soruşturuluyor'
+          ? `<span class="chip ca">Soruşturuluyor</span>`
+          : `<span class="chip cr">Açık</span>`;
+      return `<div class="crow">
+        <div class="cleft">
+          <div class="cn" style="display:flex;align-items:center;gap:6px;">
+            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${renk};flex-shrink:0;"></span>
+            ${i.kisi || '—'}
+            <span style="font-size:10px;font-weight:400;color:var(--sub);">${i.tarih?fmtDate(i.tarih):''}</span>
+          </div>
+          <div class="cm">${i.tip} · ${i.dept} · ${i.lokasyon}${i.kayipGun?` · ${i.kayipGun} kayıp gün`:''}</div>
+          ${i.aciklama ? `<div class="cm" style="margin-top:2px;font-style:italic;">${i.aciklama}</div>` : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          ${durumChip}
+        </div>
+      </div>`;
+    }).join('');
+
+  document.getElementById('kaza-body').innerHTML = `
+    <div class="kpi3">
+      <div class="kpi">
+        <div class="kl">İş Kazası</div>
+        <div class="kv" style="color:${KAZA_RENK};">${kazalar.length}</div>
+        <div class="ks" style="color:${KAZA_RENK};">${topKayip} kayıp gün</div>
+      </div>
+      <div class="kpi">
+        <div class="kl">Ramak Kala</div>
+        <div class="kv" style="color:${RAMAK_RENK};">${ramaklar.length}</div>
+        <div class="ks ks-m">bildirim</div>
+      </div>
+      <div class="kpi">
+        <div class="kl">Açık / Soruşturulan</div>
+        <div class="kv" style="color:${aciklar?KAZA_RENK:'#0d6e0d'};">${aciklar}</div>
+        <div class="ks ${aciklar?'ks-r':'ks-g'}">${aciklar?'aksiyon bekliyor':'tümü kapalı'}</div>
+      </div>
+    </div>
+
+    <div class="card-pad">
+      <div class="card-title">Aylık olay trendi</div>
+      <div style="position:relative;width:100%;height:150px;"><canvas id="kazaTrendC"></canvas></div>
+    </div>
+
+    <div class="sec">Departman bazlı</div>
+    <div class="card">${deptRows || '<div class="crow"><div class="cleft"><div class="cn" style="color:var(--sub);">Veri yok</div></div></div>'}</div>
+
+    <div class="sec">Son olaylar</div>
+    <div class="card">${olayRows}</div>`;
+
+  // Grafik
+  if (charts.kazaTrend) { charts.kazaTrend.destroy(); delete charts.kazaTrend; }
+  if (aylar.length > 0) {
+    const ctx = document.getElementById('kazaTrendC');
+    if (ctx) {
+      charts.kazaTrend = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: aylar.map(a => { const [m,y]=a.split('-').map(Number); return AY_ADI[m]+(y!==today.getFullYear()?"'"+String(y).slice(2):''); }),
+          datasets: [
+            { label:'İş Kazası', data: aylar.map(a=>ayMap[a]?.kaza||0),  backgroundColor: KAZA_RENK+'cc',  borderRadius:4 },
+            { label:'Ramak Kala', data: aylar.map(a=>ayMap[a]?.ramak||0), backgroundColor: RAMAK_RENK+'cc', borderRadius:4 },
+          ]
+        },
+        options: {
+          responsive:true, maintainAspectRatio:false,
+          plugins:{ legend:{ display:true, position:'bottom', labels:{font:{size:10},color:'#8a5e8d',boxWidth:10,padding:8} } },
+          scales:{
+            x:{ grid:{display:false}, ticks:{color:'#8a5e8d',font:{size:9}}, stacked:false },
+            y:{ grid:{color:'rgba(78,0,82,0.07)'}, ticks:{color:'#8a5e8d',font:{size:9},stepSize:1,precision:0}, beginAtZero:true }
+          }
+        }
+      });
+    }
+  }
+}
+
+// ─── Başlatma ────────────────────────────────
+
+async function init() {
+  try {
+    allItems = await loadExcel();
+    if (!allItems.length) throw new Error('Excel boş görünüyor veya sütun yapısı beklenenden farklı.');
+
+    renderOzet(allItems);
+    buildSwitcher(allItems);
+
+    // Yüklenici verisini yükle
+    try {
+      const yukItems = await loadYuklenici();
+      window._yukItems = yukItems;
+      if (document.getElementById('t-yuklenici').classList.contains('active')) {
+        renderYuklenici(yukItems);
+      }
+    } catch(ye) {
+      console.warn('Yüklenici verisi yüklenemedi:', ye);
+      document.getElementById('yuk-body').innerHTML = `<div class="err-box">Yüklenici verisi yüklenemedi: ${ye.message}</div>`;
+    }
+
+    // İş kazası verisini yükle
+    try {
+      const kazaItems = await loadKazalar();
+      window._kazaItems = kazaItems;
+      // Genel Bakış'taki özet kutusu
+      renderOzetKaza(kazaItems);
+      if (document.getElementById('t-kazalar').classList.contains('active')) {
+        renderKazalar(kazaItems);
+      }
+    } catch(ke) {
+      console.warn('Kaza verisi yüklenemedi:', ke);
+      const errMsg = `<div class="err-box" style="font-size:11px;">Veri yüklenemedi: ${ke.message}</div>`;
+      const el = document.getElementById('ozet-kaza-body');
+      if (el) el.innerHTML = errMsg;
+      document.getElementById('kaza-body').innerHTML = errMsg;
+    }
+
+    // Kişisel sayfa alt tabları
+    const kBody = document.getElementById('kisisel-body');
+    kBody.insertAdjacentHTML('beforebegin', `
+      <div style="background:var(--kiraz);padding:10px 14px 0;border-bottom:1px solid var(--kiraz2);">
+        <div class="subtab-bar">
+          <div class="subtab active" id="ksub-egitim"  onclick="showKSub('egitim',this)">Eğitimlerim</div>
+          <div class="subtab"        id="ksub-dokuman" onclick="showKSub('dokuman',this)">Dokümanlarım</div>
+          <div class="subtab"        id="ksub-bilgi"   onclick="showKSub('bilgi',this)">Bilgilerim</div>
+        </div>
+      </div>`);
+
+  } catch(e) {
+    console.error(e);
+    const msg = `<div class="err-box">Excel yüklenemedi: ${e.message}<br><small>${EXCEL_URL} dosyasının HTML ile aynı klasörde olduğundan emin olun.</small></div>`;
+    document.getElementById('ozet-body').innerHTML = msg;
+    document.getElementById('kisisel-body').innerHTML = msg;
+  }
+}
+
+init();
+</script>
+</body></html>
