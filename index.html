@@ -243,7 +243,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; b
 // ═══════════════════════════════════════════
 // YAPILANDIRMA — Excel dosya adını buradan ayarla
 // ═══════════════════════════════════════════
-const EXCEL_URL = 'isg_veri.xlsx';
+const EXCEL_URL = 'isg_veri.xlsx'; // index.html ile aynı klasörde olmalı
 const ISG_EMAIL = 'isg@turknet.com.tr'; // Talep Et butonlarında açılacak e-posta adresi
 // ═══════════════════════════════════════════
 
@@ -271,16 +271,15 @@ function parseXlsxDate(v) {
   return null;
 }
 
-// ─── Sütun eşleme (yeni yapı A-V) ─────────
+// ─── Sütun eşleme (A-S) ─────────
 // A: Ad Soyad   B: Email     C: Lokasyon   D: ISG Rolü
-// E: Departman  F: Kan Grubu G: Ayakkabı   H: Beden
-// I: Acil Ekip  J: Araç
-// K: Sağlık Raporu Tarihi    L: Temel ISG Eğitim Tarihi
-// M: Güvenli Sürüş Tarihi    N: Yüksekte Çalışma Tarihi
-// O: İlkyardım Tarihi        P: Kurtarma Tarihi
-// Q: Söndürme Tarihi         R: Çalışan Temsilcisi Eğitim Tarihi
-// S: KKD Zimmet Tarihi       T: Mesleki Eğitim Tarihi
-// U: ISG Skoru (Excel formülü)  V: OneDrive Klasör Linki
+// E: Departman  F: Acil Ekip G: Araç
+// H: Sağlık Raporu Tarihi    I: Temel ISG Eğitim Tarihi
+// J: Güvenli Sürüş Tarihi    K: Yüksekte Çalışma Tarihi
+// L: İlkyardım Tarihi        M: Kurtarma Tarihi
+// N: Söndürme Tarihi         O: Çalışan Temsilcisi Eğitim Tarihi
+// P: KKD Zimmet Tarihi       Q: Mesleki Eğitim Tarihi
+// R: ISG Skoru (Excel formülü)  S: OneDrive Klasör Linki
 
 async function loadExcel() {
   const res = await fetch(EXCEL_URL);
@@ -317,23 +316,20 @@ async function loadExcel() {
         lokasyon:  String(r[2] || '').trim(),
         rol:       String(r[3] || '').replace(/\n/g,' ').trim(),
         dept:      String(r[4] || '').trim(),
-        kanGrubu:  String(r[5] || '').trim(),
-        ayakkabi:  String(r[6] || '').trim(),
-        beden:     String(r[7] || '').trim(),
-        acilEkip:  normYN(r[8]),
-        arac:      normYN(r[9]),
-        saglikT:   parseDate(r[10]),   // K - Sağlık Raporu Tarihi
-        temelT:    parseDate(r[11]),   // L - Temel ISG Eğitim Tarihi
-        surusT:    parseDate(r[12]),   // M - Güvenli Sürüş Tarihi
-        yuksekT:   parseDate(r[13]),   // N - Yüksekte Çalışma Tarihi
-        ilkyardimT:parseDate(r[14]),   // O - İlkyardım Tarihi
-        kurtarmaT: parseDate(r[15]),   // P - Kurtarma Tarihi
-        sondurmeT: parseDate(r[16]),   // Q - Söndürme Tarihi
-        temsilciT: parseDate(r[17]),   // R - Çalışan Temsilcisi Eğitim Tarihi
-        kkdT:      parseDate(r[18]),   // S - KKD Zimmet Tarihi
-        meslekiT:  parseDate(r[19]),   // T - Mesleki Eğitim Tarihi
-        isgSkor:   normSkor(r[20]),    // U - ISG Skoru (Excel formül sonucu)
-        onedrive:  String(r[21] || '').trim(), // V - OneDrive Linki
+        acilEkip:  normYN(r[5]),
+        arac:      normYN(r[6]),
+        saglikT:   parseDate(r[7]),   // H - Sağlık Raporu Tarihi
+        temelT:    parseDate(r[8]),   // I - Temel ISG Eğitim Tarihi
+        surusT:    parseDate(r[9]),   // J - Güvenli Sürüş Tarihi
+        yuksekT:   parseDate(r[10]),   // K - Yüksekte Çalışma Tarihi
+        ilkyardimT:parseDate(r[11]),   // L - İlkyardım Tarihi
+        kurtarmaT: parseDate(r[12]),   // M - Kurtarma Tarihi
+        sondurmeT: parseDate(r[13]),   // N - Söndürme Tarihi
+        temsilciT: parseDate(r[14]),   // O - Çalışan Temsilcisi Eğitim Tarihi
+        kkdT:      parseDate(r[15]),   // P - KKD Zimmet Tarihi
+        meslekiT:  parseDate(r[16]),   // Q - Mesleki Eğitim Tarihi
+        isgSkor:   normSkor(r[17]),    // R - ISG Skoru (Excel formül sonucu)
+        onedrive:  String(r[18] || '').trim(), // S - OneDrive Linki
       };
     });
 }
@@ -622,10 +618,7 @@ function renderKisisel(p) {
   // Kişisel bilgiler
   const infoHtml = `
     <div class="info-grid">
-      <div class="info-row"><span class="info-lbl">Kan Grubu</span><span class="info-val">${p.kanGrubu || '-'}</span></div>
       <div class="info-row"><span class="info-lbl">Lokasyon</span><span class="info-val">${p.lokasyon || '-'}</span></div>
-      <div class="info-row"><span class="info-lbl">Ayakkabı No</span><span class="info-val">${p.ayakkabi || '-'}</span></div>
-      <div class="info-row"><span class="info-lbl">Beden</span><span class="info-val">${p.beden || '-'}</span></div>
       <div class="info-row"><span class="info-lbl">Acil Ekip</span><span class="info-val">${p.acilEkip ? '✓ Evet' : '– Hayır'}</span></div>
       <div class="info-row"><span class="info-lbl">Araç Kullanan</span><span class="info-val">${p.arac ? '✓ Evet' : '– Hayır'}</span></div>
     </div>`;
